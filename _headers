@@ -1,0 +1,18 @@
+# Cloudflare Workers / Pages 自定义响应头
+# ------------------------------------------------------------
+# 部署后实测发现两个 MIME 问题：
+#   /manifest.webmanifest -> application/octet-stream（浏览器不认，PWA 装不上）
+#   /sw.js                -> application/x-javascript（非标准，部分浏览器拒收）
+# CF 的静态资源默认按扩展名推断，这两个扩展名都不在标准 MIME 表里，
+# 因此在此显式声明。Cloudflare 会把这个文件当作规则读取，本身不会被发布。
+
+/manifest.webmanifest
+  Content-Type: application/manifest+json
+
+/sw.js
+  Content-Type: application/javascript; charset=utf-8
+  # 让 SW 自身不被 CDN 长缓存，否则新版本要等缓存过期才生效
+  Cache-Control: public, max-age=0, must-revalidate
+
+/index.html
+  Cache-Control: public, max-age=0, must-revalidate
